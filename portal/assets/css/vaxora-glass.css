@@ -1,0 +1,519 @@
+/* ==========================================================================
+   VAXORA — macOS Glassmorphism Design System (Admin, Parent & Hospital Portal)
+   ==========================================================================
+   Inspired by the macOS three-column frosted glass healthcare reference.
+   Palette: Soft Lavender, Misty Blue, Pearl White, Muted Violet, Soft Cyan.
+   ========================================================================== */
+
+:root {
+  --vax-violet: #5b6cf9;
+  --vax-indigo: #4f46e5;
+  --vax-cyan: #38bdf8;
+  --vax-mint: #10b981;
+  --vax-amber: #f59e0b;
+  --vax-rose: #f43f5e;
+
+  --vax-ink: #1e2433;
+  --vax-text: #475569;
+  --vax-muted: #64748b;
+
+  --vax-glass: rgba(255, 255, 255, 0.62);
+  --vax-glass-strong: rgba(255, 255, 255, 0.82);
+  --vax-glass-soft: rgba(255, 255, 255, 0.45);
+  --vax-border: rgba(255, 255, 255, 0.85);
+  --vax-border-subtle: rgba(91, 108, 249, 0.14);
+  --vax-shadow: 0 14px 36px rgba(91, 108, 249, 0.08), 0 2px 10px rgba(15, 23, 42, 0.03);
+  --vax-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --vax-blur: blur(22px) saturate(165%);
+}
+
+/* --------------------------------------------------------------------------
+   1. Ambient macOS Desktop Backdrop
+   -------------------------------------------------------------------------- */
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--vax-text);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(167, 139, 250, 0.28) 0%, transparent 40%),
+    radial-gradient(circle at 92% 12%, rgba(56, 189, 248, 0.25) 0%, transparent 38%),
+    radial-gradient(circle at 18% 88%, rgba(196, 181, 253, 0.25) 0%, transparent 42%),
+    radial-gradient(circle at 84% 85%, rgba(125, 211, 252, 0.22) 0%, transparent 42%),
+    linear-gradient(145deg, #f3f5fc 0%, #eaeefc 52%, #e9f3ff 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Subtle SVG Ambient Layer */
+.vax-ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   2. Frosted Glass Sidebar (macOS Left Navigation Rail)
+   -------------------------------------------------------------------------- */
+.left-sidebar {
+  background: rgba(255, 255, 255, 0.66) !important;
+  backdrop-filter: var(--vax-blur);
+  -webkit-backdrop-filter: var(--vax-blur);
+  border-right: 1px solid var(--vax-border) !important;
+  box-shadow: 6px 0 28px rgba(91, 108, 249, 0.05);
+}
+
+.brand-logo {
+  min-height: 72px;
+  padding: 14px 22px !important;
+  border-bottom: 1px solid rgba(91, 108, 249, 0.08);
+}
+
+.sidebar-nav ul .sidebar-item .sidebar-link {
+  border-radius: 14px !important;
+  padding: 10px 14px !important;
+  margin: 2px 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--vax-text) !important;
+  gap: 11px;
+  transition: all 0.2s ease;
+}
+
+.sidebar-nav ul .sidebar-item .sidebar-link svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.sidebar-nav ul .sidebar-item .sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: var(--vax-violet) !important;
+}
+
+.sidebar-nav ul .sidebar-item .sidebar-link.active,
+.sidebar-nav ul .sidebar-item.selected > .sidebar-link {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--vax-violet) !important;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(91, 108, 249, 0.12), inset 0 1px 0 #ffffff;
+}
+
+.nav-small-cap {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  color: var(--vax-muted) !important;
+  margin-top: 18px !important;
+  padding: 0 12px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Top Header Bar
+   -------------------------------------------------------------------------- */
+.app-header {
+  background: rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: var(--vax-blur);
+  -webkit-backdrop-filter: var(--vax-blur);
+  border-bottom: 1px solid var(--vax-border);
+}
+
+.vax-header-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--vax-ink);
+  margin: 0;
+}
+
+.vax-header-subtitle {
+  font-size: 0.78rem;
+  color: var(--vax-muted);
+  margin: 0;
+}
+
+.vax-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--vax-glass-strong);
+  border: 1px solid var(--vax-border);
+  box-shadow: var(--vax-highlight);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vax-violet);
+}
+
+/* --------------------------------------------------------------------------
+   4. macOS Three-Column Dashboard Grid
+   -------------------------------------------------------------------------- */
+.body-wrapper > .container-fluid {
+  max-width: 1520px;
+  padding: 24px 24px 36px;
+}
+
+.vax-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.vax-main-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vax-right-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Frosted Glass Cards, Hero Banner & Quick Stat Pills
+   -------------------------------------------------------------------------- */
+.card,
+.vax-glass-card {
+  background: var(--vax-glass) !important;
+  backdrop-filter: var(--vax-blur);
+  -webkit-backdrop-filter: var(--vax-blur);
+  border: 1px solid var(--vax-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--vax-shadow), var(--vax-highlight) !important;
+  margin-bottom: 0;
+}
+
+/* Welcome Hero Banner (Reference Image Inspired) */
+.vax-welcome-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 26px 28px;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.85) 0%, rgba(235, 241, 255, 0.72) 55%, rgba(219, 238, 255, 0.78) 100%);
+  border: 1px solid var(--vax-border);
+  box-shadow: var(--vax-shadow), var(--vax-highlight);
+}
+
+.vax-welcome-banner-svg {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  width: 240px;
+  height: 180px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.vax-welcome-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vax-violet);
+  margin-bottom: 6px;
+}
+
+.vax-welcome-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--vax-ink);
+  margin-bottom: 6px;
+}
+
+.vax-welcome-desc {
+  font-size: 0.9rem;
+  color: var(--vax-text);
+  max-width: 520px;
+  margin-bottom: 18px;
+}
+
+.vax-welcome-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(30, 36, 51, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-size: 12.5px;
+  max-width: 580px;
+}
+
+.vax-welcome-bar span strong {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+/* KPI Stat Row */
+.vax-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vax-kpi-card {
+  background: var(--vax-glass-strong);
+  backdrop-filter: var(--vax-blur);
+  -webkit-backdrop-filter: var(--vax-blur);
+  border: 1px solid var(--vax-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--vax-shadow), var(--vax-highlight);
+  transition: transform 0.2s ease;
+}
+
+.vax-kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+.vax-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vax-muted);
+  margin-bottom: 6px;
+}
+
+.vax-kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--vax-ink);
+  line-height: 1.2;
+}
+
+.vax-kpi-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--vax-violet);
+}
+
+/* Right Panel 3x2 / 3x3 Module Tiles (Reference Image Inspired) */
+.vax-module-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vax-module-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+  padding: 14px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px rgba(91, 108, 249, 0.05), inset 0 1px 0 #ffffff;
+  color: var(--vax-ink);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.vax-module-tile:hover {
+  background: #ffffff;
+  color: var(--vax-violet);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(91, 108, 249, 0.12);
+}
+
+.vax-module-tile svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--vax-violet);
+}
+
+.vax-module-tile span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Vaccine Availability Pills */
+.vax-stock-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.vax-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.vax-status-available {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.vax-status-pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+}
+
+.vax-status-unavailable {
+  background: rgba(244, 63, 94, 0.14);
+  color: #be123c;
+}
+
+.vax-status-approved {
+  background: rgba(91, 108, 249, 0.14);
+  color: #4338ca;
+}
+
+/* Tables */
+.table {
+  --bs-table-bg: transparent;
+}
+
+.table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vax-muted);
+  border-bottom: 1px solid rgba(91, 108, 249, 0.12) !important;
+  padding: 12px 14px;
+}
+
+.table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(91, 108, 249, 0.08) !important;
+  vertical-align: middle;
+  font-size: 13.5px;
+}
+
+/* Form Controls & Buttons */
+.form-select,
+.form-control {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(91, 108, 249, 0.18) !important;
+  border-radius: 12px !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6b63ff 0%, #4f86f7 60%, #38bdf8 100%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 20px rgba(91, 108, 249, 0.24);
+}
+
+/* Auth Pages (Login & Register) */
+.vax-auth-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.vax-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--vax-glass-strong);
+  backdrop-filter: var(--vax-blur);
+  -webkit-backdrop-filter: var(--vax-blur);
+  border: 1px solid var(--vax-border);
+  border-radius: 26px;
+  padding: 34px 30px;
+  box-shadow: 0 22px 54px rgba(91, 108, 249, 0.14), var(--vax-highlight);
+}
+
+.vax-role-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vax-role-pill {
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(91, 108, 249, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vax-text);
+}
+
+.vax-role-pill.is-primary {
+  background: rgba(91, 108, 249, 0.12);
+  border-color: rgba(91, 108, 249, 0.35);
+  color: var(--vax-violet);
+}
+
+/* --------------------------------------------------------------------------
+   6. Responsive Breakpoints (320px to 1920px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1199px) {
+  .vax-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vax-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .body-wrapper > .container-fluid {
+    padding: 16px 14px 28px;
+  }
+
+  .vax-welcome-banner {
+    padding: 20px 18px;
+  }
+
+  .vax-welcome-banner-svg {
+    opacity: 0.25;
+  }
+
+  .vax-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 430px) {
+  .vax-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vax-module-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vax-auth-card {
+    padding: 26px 20px;
+    border-radius: 20px;
+  }
+}
