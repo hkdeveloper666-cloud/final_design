@@ -1,0 +1,363 @@
+/* VAXORA Registration Choice Page */
+
+.vax-register-page {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 24px;
+    overflow: hidden;
+}
+
+.register-container {
+    width: 100%;
+    max-width: 1000px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Ambient Background */
+
+.register-glow {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+}
+
+.glow-one {
+    background: rgba(139, 120, 255, 0.18);
+    top: 5%;
+    left: -150px;
+}
+
+.glow-two {
+    background: rgba(56, 189, 248, 0.19);
+    bottom: 0;
+    right: -120px;
+}
+
+/* Header */
+
+.register-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 65px;
+}
+
+.register-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--vax-ink);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brand-symbol {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: white;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6b63ff, #38bdf8);
+    box-shadow: 0 6px 15px rgba(91,108,249,.25);
+}
+
+.secure-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vax-muted);
+}
+
+.secure-label svg {
+    width: 17px;
+    height: 17px;
+    color: var(--vax-mint);
+}
+
+/* Heading */
+
+.register-intro {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.intro-tag {
+    display: inline-block;
+    color: var(--vax-violet);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.register-intro h1 {
+    font-size: clamp(30px, 5vw, 45px);
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    color: var(--vax-ink);
+    margin: 0 0 12px;
+}
+
+.register-intro h1 span {
+    background: linear-gradient(120deg, #625cf6, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.register-intro p {
+    font-size: 14px;
+    color: var(--vax-muted);
+    max-width: 480px;
+    margin: auto;
+    line-height: 1.8;
+}
+
+/* Cards Grid */
+
+.registration-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* Individual Card */
+
+.registration-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 25px;
+    text-decoration: none !important;
+    color: var(--vax-text);
+    background: var(--vax-glass);
+    backdrop-filter: var(--vax-blur);
+    -webkit-backdrop-filter: var(--vax-blur);
+    border: 1px solid var(--vax-border);
+    border-radius: 24px;
+    box-shadow: var(--vax-shadow), var(--vax-highlight);
+    transition: transform .3s ease, box-shadow .3s ease,
+                border-color .3s ease;
+    overflow: hidden;
+}
+
+.registration-card:hover {
+    transform: translateY(-8px);
+    background: rgba(255,255,255,.83);
+    box-shadow: 0 24px 45px rgba(91,108,249,.14);
+}
+
+.parent-card:hover {
+    border-color: rgba(91,108,249,.45);
+}
+
+.hospital-card:hover {
+    border-color: rgba(56,189,248,.55);
+}
+
+/* Card Top */
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-category {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: var(--vax-muted);
+}
+
+.card-arrow {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(91,108,249,.09);
+    color: var(--vax-violet);
+    transition: .3s ease;
+}
+
+.card-arrow svg {
+    width: 17px;
+    height: 17px;
+}
+
+.registration-card:hover .card-arrow {
+    background: var(--vax-violet);
+    color: white;
+    transform: translateX(3px);
+}
+
+/* Illustration */
+
+.illustration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 165px;
+    margin: 8px 0;
+}
+
+.illustration svg {
+    height: 100%;
+    width: 100%;
+    max-width: 220px;
+    transition: transform .35s ease;
+}
+
+.registration-card:hover .illustration svg {
+    transform: scale(1.06);
+}
+
+/* Content */
+
+.card-content h2 {
+    color: var(--vax-ink);
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.card-content p {
+    color: var(--vax-muted);
+    font-size: 12.5px;
+    line-height: 1.8;
+    min-height: 45px;
+    margin-bottom: 18px;
+}
+
+/* Features */
+
+.card-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.card-features span {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(91,108,249,.07);
+    color: #5963b5;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.hospital-card .card-features span {
+    background: rgba(56,189,248,.09);
+    color: #287da7;
+}
+
+/* Footer */
+
+.card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 17px;
+    border-top: 1px solid rgba(91,108,249,.12);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--vax-violet);
+}
+
+.hospital-card .card-footer {
+    color: #2697c7;
+}
+
+.footer-arrow {
+    font-size: 20px;
+    transition: transform .2s ease;
+}
+
+.registration-card:hover .footer-arrow {
+    transform: translateX(5px);
+}
+
+/* Footer */
+
+.register-footer {
+    margin-top: 42px;
+    text-align: center;
+}
+
+.register-footer p {
+    font-size: 13px;
+    color: var(--vax-muted);
+}
+
+.register-footer a {
+    color: var(--vax-violet);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-footer > span {
+    display: block;
+    margin-top: 20px;
+    font-size: 11px;
+    color: var(--vax-muted);
+}
+
+/* Responsive */
+
+@media(max-width: 650px) {
+
+    .vax-register-page {
+        padding: 25px 16px;
+    }
+
+    .register-header {
+        margin-bottom: 45px;
+    }
+
+    .registration-options {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .registration-card {
+        padding: 22px;
+    }
+
+    .illustration {
+        height: 135px;
+    }
+
+    .register-intro {
+        margin-bottom: 28px;
+    }
+}
+
+@media(max-width: 380px) {
+
+    .register-brand {
+        font-size: 17px;
+    }
+
+    .secure-label {
+        font-size: 10px;
+    }
+
+    .card-features {
+        gap: 6px;
+    }
+}
