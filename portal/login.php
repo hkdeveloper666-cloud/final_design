@@ -4,16 +4,90 @@ include('config/vaxora_db.php');
 
 if(isset($_POST['login'])){
 
-   extract($_POST);
+    extract($_POST);
 
-   
+    $query = "SELECT * FROM users
+              WHERE email = '$email'
+              AND password = sha1('$password')";
+
+    $result = mysqli_query($conn, $query);
+
+    if(mysqli_num_rows($result) > 0){
+
+        $user = mysqli_fetch_array($result);
+
+        if($user['status'] == 'active' && $user['role'] == 'parent'){
+
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['full_name'] = $user['full_name'];
+
+            $error2 = "welcome" . $user['full_name'];
+
+            header('Location: index.php');
+            exit();
+
+        }
+
+        elseif($user['status'] == 'active' && $user['role'] == 'hospital'){
+
+            $user_id = $user['id'];
+
+            $query2 = "SELECT * FROM hospitals
+                       WHERE user_id = '$user_id'
+                       AND approval_status = 'approved'";
+
+            $result2 = mysqli_query($conn, $query2);
+
+            if(mysqli_num_rows($result2) > 0){
+
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['role'] = $user['role'];
+                $_SESSION['full_name'] = $user['full_name'];
+
+                $error2 = "welcome" . $user['full_name'];
+
+                header('Location: index.php');
+                exit();
+
+            }else{
+
+                $error = "Hospital is not approved yet.";
+
+            }
+
+        }
+
+        elseif($user['status'] == 'active' && $user['role'] == 'admin'){
+
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['full_name'] = $user['full_name'];
+
+            $error2 = "welcome" . $user['full_name'];
+
+            header('Location: index.php');
+            exit();
+
+        }
+
+        else{
+
+            $error = "Account is inactive or role is invalid.";
+
+        }
+
+    }else{
+
+        $error = "Invalid email or password.";
+
+    }
 
 }
 
-
-
-
 ?>
+
+
 <!doctype html>
 <html lang="en">
 
@@ -243,32 +317,22 @@ if(isset($_POST['login'])){
 
                     <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
 
-                        <div class="form-check">
+                     <?php if(isset($error) && !empty($error)){ ?>
 
-                            <input
-                                class="form-check-input primary"
-                                type="checkbox"
-                                name="remember_device"
-                                value="1"
-                                id="rememberDevice">
+                         <div class="alert alert-danger">
+                           <?php echo $error; ?>
+                         </div>
 
-                            <label
-                                class="form-check-label text-muted"
-                                for="rememberDevice">
+                    <?php } ?>
 
-                                Remember device
+                     <?php if(isset($error2)){ ?>
 
-                            </label>
+    <div class="alert alert-success">
+        <?php echo $error2; ?>
+    </div>
 
-                        </div>
-
-                        <a class="text-primary fw-semibold fs-3"
-                            href="forgot-password.php">
-
-                            Forgot Password?
-
-                        </a>
-
+<?php } ?>
+                       
                     </div>
 
 
@@ -307,19 +371,9 @@ if(isset($_POST['login'])){
                     </div>
 
 
-                    <!-- Security Note -->
+                  
 
-                    <div class="login-security">
-
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
-
-                        Secure access to your VAXORA account
-
-                    </div>
-
+                   
                 </form>
 
             </div>

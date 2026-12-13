@@ -8,6 +8,7 @@
     <!-- Your existing stylesheet -->
     <link rel="stylesheet" href="assets/css/vaxora-glass.css">
     <link rel="stylesheet" href="assets/css/register_choice.css">
+    <link rel="icon" href="assets\images\logos\vaxora-favicon.svg">
 
     <!-- Google Font (optional) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,27 +25,13 @@
 
     <div class="register-container">
 
-        <!-- Brand -->
-        <header class="register-header">
-            <a href="index.php" class="register-brand">
-                <span class="brand-symbol">V</span>
-                <span>VAXORA</span>
-            </a>
-
-            <span class="secure-label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="10" width="16" height="11" rx="2"/>
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-                </svg>
-                Secure Registration
-            </span>
-        </header>
+        
 
         <!-- Heading -->
         <section class="register-intro">
-            <span class="intro-tag">WELCOME TO VAXORA</span>
 
+            <span class="intro-tag">WELCOME TO VAXORA </span>
+             
             <h1>Let's get you <span>started.</span></h1>
 
             <p>

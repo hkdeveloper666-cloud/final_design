@@ -1,291 +1,1043 @@
+
 <?php
+
+include('auth.php');
+include('config/vaxora_db.php');
+
+
+$user_id = $_SESSION['user_id'];
+$role = $_SESSION['role'];
+
+
+
+$total_children = 0;
+$total_bookings = 0;
+$pending_bookings = 0;
+$approved_bookings = 0;
+$completed_bookings = 0;
+$total_records = 0;
+$total_vaccines = 0;
+$total_stock = 0;
+$total_parents = 0;
+$total_hospitals = 0;
+$active_hospitals = 0;
+$pending_hospitals = 0;
+
+
+
+$upcoming_result = false;
+
+
+
+if ($role == 'admin') {
+
+    // Total Parents
+    $query = "SELECT COUNT(*) AS total FROM parents";
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_parents = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total FROM children";
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_children = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total FROM hospitals";
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_hospitals = $data['total'];
+
+
+  
+    $query = "SELECT COUNT(*) AS total
+              FROM hospitals
+              INNER JOIN users ON hospitals.user_id = users.id
+              WHERE hospitals.approval_status = 'approved'
+              AND users.status = 'active'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $active_hospitals = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total
+              FROM hospitals
+              WHERE approval_status = 'pending'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $pending_hospitals = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total
+              FROM vaccines
+              WHERE status = 'active'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_vaccines = $data['total'];
+
+
+  
+    $query = "SELECT COUNT(*) AS total FROM bookings";
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_bookings = $data['total'];
+
+
+  
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE status = 'pending'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $pending_bookings = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE status = 'approved'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $approved_bookings = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE status = 'completed'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $completed_bookings = $data['total'];
+
+
+  
+    $upcoming_query = "SELECT bookings.*,
+                       children.child_name,
+                       vaccines.vaccine_name,
+                       users.full_name AS hospital_name
+
+                       FROM bookings
+
+                       INNER JOIN children
+                       ON bookings.child_id = children.id
+
+                       INNER JOIN vaccines
+                       ON bookings.vaccine_id = vaccines.id
+
+                       INNER JOIN hospitals
+                       ON bookings.hospital_id = hospitals.hospital_id
+
+                       INNER JOIN users
+                       ON hospitals.user_id = users.id
+
+                       WHERE bookings.status = 'approved'
+                       AND bookings.appointment_date >= NOW()
+
+                       ORDER BY bookings.appointment_date ASC
+                       LIMIT 5";
+
+    $upcoming_result = mysqli_query($conn, $upcoming_query);
+
+}
+
+
+
+elseif ($role == 'parent') {
+
+
+    $query = "SELECT id FROM parents
+              WHERE user_id = '$user_id'";
+
+    $result = mysqli_query($conn, $query);
+    $parent = mysqli_fetch_array($result);
+
+    if (!$parent) {
+        die("Parent profile not found.");
+    }
+
+    $parent_id = $parent['id'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM children
+              WHERE parent_id = '$parent_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_children = $data['total'];
+
+
+  
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              INNER JOIN children
+              ON bookings.child_id = children.id
+              WHERE children.parent_id = '$parent_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_bookings = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              INNER JOIN children
+              ON bookings.child_id = children.id
+              WHERE children.parent_id = '$parent_id'
+              AND bookings.status = 'pending'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $pending_bookings = $data['total'];
+
+
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              INNER JOIN children
+              ON bookings.child_id = children.id
+              WHERE children.parent_id = '$parent_id'
+              AND bookings.status = 'approved'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $approved_bookings = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              INNER JOIN children
+              ON bookings.child_id = children.id
+              WHERE children.parent_id = '$parent_id'
+              AND bookings.status = 'completed'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $completed_bookings = $data['total'];
+
+
+    
+    $upcoming_query = "SELECT bookings.*,
+                       children.child_name,
+                       vaccines.vaccine_name,
+                       users.full_name AS hospital_name
+
+                       FROM bookings
+
+                       INNER JOIN children
+                       ON bookings.child_id = children.id
+
+                       INNER JOIN vaccines
+                       ON bookings.vaccine_id = vaccines.id
+
+                       INNER JOIN hospitals
+                       ON bookings.hospital_id = hospitals.hospital_id
+
+                       INNER JOIN users
+                       ON hospitals.user_id = users.id
+
+                       WHERE children.parent_id = '$parent_id'
+                       AND bookings.status = 'approved'
+                       AND bookings.appointment_date >= NOW()
+
+                       ORDER BY bookings.appointment_date ASC
+                       LIMIT 5";
+
+    $upcoming_result = mysqli_query($conn, $upcoming_query);
+
+}
+
+
+
+elseif ($role == 'hospital') {
+
+    $query = "SELECT hospital_id
+              FROM hospitals
+              WHERE user_id = '$user_id'";
+
+    $result = mysqli_query($conn, $query);
+    $hospital = mysqli_fetch_array($result);
+
+    if (!$hospital) {
+        die("Hospital profile not found.");
+    }
+
+    $hospital_id = $hospital['hospital_id'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE hospital_id = '$hospital_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_bookings = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE hospital_id = '$hospital_id'
+              AND status = 'pending'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $pending_bookings = $data['total'];
+
+
+    
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE hospital_id = '$hospital_id'
+              AND status = 'approved'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $approved_bookings = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM bookings
+              WHERE hospital_id = '$hospital_id'
+              AND status = 'completed'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $completed_bookings = $data['total'];
+
+
+  
+    $query = "SELECT COUNT(DISTINCT child_id) AS total
+              FROM bookings
+              WHERE hospital_id = '$hospital_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_children = $data['total'];
+
+
+   
+    $query = "SELECT COUNT(*) AS total
+              FROM vaccination_records
+              INNER JOIN bookings
+              ON vaccination_records.booking_id = bookings.id
+              WHERE bookings.hospital_id = '$hospital_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_records = $data['total'];
+
+
+    $query = "SELECT SUM(available_quantity) AS total
+              FROM hospital_vaccines
+              WHERE hospital_id = '$hospital_id'";
+
+    $result = mysqli_query($conn, $query);
+    $data = mysqli_fetch_array($result);
+    $total_stock = $data['total'];
+
+    if ($total_stock == NULL) {
+        $total_stock = 0;
+    }
+
+
+    $upcoming_query = "SELECT bookings.*,
+                       children.child_name,
+                       vaccines.vaccine_name
+
+                       FROM bookings
+
+                       INNER JOIN children
+                       ON bookings.child_id = children.id
+
+                       INNER JOIN vaccines
+                       ON bookings.vaccine_id = vaccines.id
+
+                       WHERE bookings.hospital_id = '$hospital_id'
+                       AND bookings.status = 'approved'
+                       AND bookings.appointment_date >= NOW()
+
+                       ORDER BY bookings.appointment_date ASC
+                       LIMIT 5";
+
+    $upcoming_result = mysqli_query($conn, $upcoming_query);
+
+}
+
+
+
+else {
+    header("Location: login.php");
+    exit();
+}
+
+
+include('base/header.php');
+
+?>
+
+
+<div class="vax-workspace-grid">
+
+    <div class="vax-main-column">
+
+
        
-       include('base/header.php');
-       ?>
+
+        <section class="vax-welcome-banner">
+
+            <div class="vax-welcome-kicker">
+
+                <?php if ($role == 'admin') { ?>
+
+                    Welcome Back, Administrator
+
+                <?php } elseif ($role == 'parent') { ?>
+
+                    Welcome Back, Parent
+
+                <?php } else { ?>
+
+                    Welcome Back, Hospital
+
+                <?php } ?>
+
+            </div>
+
+
+            <h2 class="vax-welcome-title">
+                VAXORA Vaccine Management System
+            </h2>
+
+
+            <p class="vax-welcome-desc">
+
+                <?php if ($role == 'admin') { ?>
+
+                    Manage parents, children, hospitals, vaccines and vaccination activities.
+
+                <?php } elseif ($role == 'parent') { ?>
+
+                    Manage your children, book vaccinations and track their vaccination history.
+
+                <?php } else { ?>
+
+                    Manage your hospital bookings, vaccine inventory and vaccination records.
+
+                <?php } ?>
+
+            </p>
+
+
+            <div class="vax-welcome-bar">
+
+                <?php if ($role == 'admin') { ?>
+
+                    <span>
+                        <strong><?php echo $active_hospitals; ?></strong>
+                        Active Hospitals
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $pending_bookings; ?></strong>
+                        Pending Requests
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $total_children; ?></strong>
+                        Total Children
+                    </span>
+
+
+                <?php } elseif ($role == 'parent') { ?>
+
+                    <span>
+                        <strong><?php echo $total_children; ?></strong>
+                        My Children
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $pending_bookings; ?></strong>
+                        Pending Requests
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $completed_bookings; ?></strong>
+                        Completed Vaccinations
+                    </span>
+
+
+                <?php } else { ?>
+
+                    <span>
+                        <strong><?php echo $pending_bookings; ?></strong>
+                        Pending Requests
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $approved_bookings; ?></strong>
+                        Approved Bookings
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        <strong><?php echo $total_stock; ?></strong>
+                        Available Stock
+                    </span>
+
+                <?php } ?>
+
+            </div>
+
+        </section>
+
 
       
-        <div class="vax-workspace-grid">
 
-          <!-- CENTER MAIN COLUMN -->
-          <div class="vax-main-column">
+        <section class="vax-kpi-grid">
 
-            <!-- Welcome Hero Card -->
-            <section class="vax-welcome-banner" aria-label="Welcome Banner">
-              <svg class="vax-welcome-banner-svg" viewBox="0 0 240 180" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="bannerShieldGrad" x1="20" y1="10" x2="220" y2="170" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#6B63FF" stop-opacity="0.22"/>
-                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.18"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="165" cy="82" r="74" fill="url(#bannerShieldGrad)"/>
-                <path d="M165 36L205 51V85C205 113 187 134 165 143C143 134 125 113 125 85V51L165 36Z" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="1.5"/>
-                <path d="M161 68H169V82H183V90H169V104H161V90H147V82H161V68Z" fill="#5B6CF9" fill-opacity="0.78"/>
-              </svg>
 
-              <div class="vax-welcome-kicker">Welcome Back, Administrator</div>
-              <h2 class="vax-welcome-title">Child Immunization &amp; Hospital Operations</h2>
-              <p class="vax-welcome-desc">Review parent appointment requests, monitor upcoming vaccination dates, and oversee hospital &amp; vaccine stock across the VAXORA network.</p>
-              <div class="vax-welcome-bar">
-                <span><strong>18</strong> Active Hospitals</span>
-                <span>•</span>
-                <span><strong>42</strong> Upcoming Vaccinations</span>
-                <span>•</span>
-                <span><strong>7</strong> Pending Parent Requests</span>
-              </div>
-            </section>
+            <?php if ($role == 'admin') { ?>
 
-            <!-- Key VAXORA KPI Cards -->
-            <section class="vax-kpi-grid" aria-label="Key Statistics">
-              <div class="vax-kpi-card">
-                <div class="vax-kpi-label">Total Children</div>
-                <div class="vax-kpi-value">1,248</div>
-                <div class="vax-kpi-meta">912 Registered Parents</div>
-              </div>
-              <div class="vax-kpi-card">
-                <div class="vax-kpi-label">Registered Hospitals</div>
-                <div class="vax-kpi-value">22</div>
-                <div class="vax-kpi-meta">18 Active • 4 Inactive</div>
-              </div>
-              <div class="vax-kpi-card">
-                <div class="vax-kpi-label">Available Vaccines</div>
-                <div class="vax-kpi-value">14</div>
-                <div class="vax-kpi-meta">2 Low / Unavailable</div>
-              </div>
-              <div class="vax-kpi-card">
-                <div class="vax-kpi-label">Completed Doses</div>
-                <div class="vax-kpi-value">3,840</div>
-                <div class="vax-kpi-meta">98.4% On-Time Rate</div>
-              </div>
-            </section>
 
-            <!-- Charts Section (Preserving #chart, #breakup, #earning for dashboard.js) -->
-            <section class="row g-3" id="charts-section">
-              <div class="col-lg-8 d-flex align-items-stretch">
-                <div class="card w-100">
-                  <div class="card-body">
-                    <div class="d-sm-flex d-block align-items-center justify-content-between mb-3">
-                      <div>
-                        <h5 class="card-title fw-semibold mb-1">Vaccination Activity Overview</h5>
-                        <p class="text-muted fs-2 mb-0">Completed vs. scheduled immunizations across partner hospitals</p>
-                      </div>
-                      <div class="mt-2 mt-sm-0">
-                        <select class="form-select form-select-sm" aria-label="Select Month">
-                          <option value="1">Current Quarter</option>
-                          <option value="2">Last 30 Days</option>
-                          <option value="3">Annual View</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div id="chart"></div>
-                  </div>
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Total Children</div>
+                    <div class="vax-kpi-value"><?php echo $total_children; ?></div>
+                    <div class="vax-kpi-meta">Registered Children</div>
                 </div>
-              </div>
 
-              <div class="col-lg-4 d-flex flex-column gap-3">
-                <div class="card overflow-hidden">
-                  <div class="card-body p-4">
-                    <h5 class="card-title mb-3 fw-semibold">Dose Completion</h5>
-                    <div class="row align-items-center">
-                      <div class="col-7">
-                        <h4 class="fw-semibold mb-2">3,840</h4>
-                        <p class="fs-2 text-muted mb-2">+9% vs last period</p>
-                        <div class="d-flex flex-column gap-1">
-                          <div><span class="round-8 bg-primary rounded-circle me-2 d-inline-block"></span><span class="fs-2">Completed</span></div>
-                          <div><span class="round-8 bg-light-primary rounded-circle me-2 d-inline-block"></span><span class="fs-2">Upcoming</span></div>
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Total Parents</div>
+                    <div class="vax-kpi-value"><?php echo $total_parents; ?></div>
+                    <div class="vax-kpi-meta">Registered Parents</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Registered Hospitals</div>
+                    <div class="vax-kpi-value"><?php echo $total_hospitals; ?></div>
+                    <div class="vax-kpi-meta"><?php echo $active_hospitals; ?> Active Hospitals</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Available Vaccines</div>
+                    <div class="vax-kpi-value"><?php echo $total_vaccines; ?></div>
+                    <div class="vax-kpi-meta">Active Vaccines</div>
+                </div>
+
+
+            <?php } elseif ($role == 'parent') { ?>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">My Children</div>
+                    <div class="vax-kpi-value"><?php echo $total_children; ?></div>
+                    <div class="vax-kpi-meta">Registered Children</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Total Bookings</div>
+                    <div class="vax-kpi-value"><?php echo $total_bookings; ?></div>
+                    <div class="vax-kpi-meta">My Booking Requests</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Pending Requests</div>
+                    <div class="vax-kpi-value"><?php echo $pending_bookings; ?></div>
+                    <div class="vax-kpi-meta">Waiting for Approval</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Completed Vaccinations</div>
+                    <div class="vax-kpi-value"><?php echo $completed_bookings; ?></div>
+                    <div class="vax-kpi-meta">Completed Bookings</div>
+                </div>
+
+
+            <?php } else { ?>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Total Children</div>
+                    <div class="vax-kpi-value"><?php echo $total_children; ?></div>
+                    <div class="vax-kpi-meta">Children with Bookings</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Total Bookings</div>
+                    <div class="vax-kpi-value"><?php echo $total_bookings; ?></div>
+                    <div class="vax-kpi-meta">My Hospital Bookings</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Pending Requests</div>
+                    <div class="vax-kpi-value"><?php echo $pending_bookings; ?></div>
+                    <div class="vax-kpi-meta">Waiting for Approval</div>
+                </div>
+
+
+                <div class="vax-kpi-card">
+                    <div class="vax-kpi-label">Vaccination Records</div>
+                    <div class="vax-kpi-value"><?php echo $total_records; ?></div>
+                    <div class="vax-kpi-meta">Completed Records</div>
+                </div>
+
+
+            <?php } ?>
+
+
+        </section>
+
+
+       
+
+        <div class="card mt-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="card-title fw-semibold mb-4">
+
+                    <?php if ($role == 'admin') { ?>
+
+                        System Booking Overview
+
+                    <?php } elseif ($role == 'parent') { ?>
+
+                        My Vaccination Overview
+
+                    <?php } else { ?>
+
+                        Hospital Booking Overview
+
+                    <?php } ?>
+
+                </h5>
+
+
+                <div class="row g-4">
+
+
+                    <div class="col-md-3 col-6">
+                        <div class="border rounded p-3">
+                            <div class="text-muted fs-3">Total Bookings</div>
+                            <h3 class="mb-0"><?php echo $total_bookings; ?></h3>
                         </div>
-                      </div>
-                      <div class="col-5">
-                        <div class="d-flex justify-content-center">
-                          <div id="breakup"></div>
+                    </div>
+
+
+                    <div class="col-md-3 col-6">
+                        <div class="border rounded p-3">
+                            <div class="text-muted fs-3">Pending</div>
+                            <h3 class="mb-0 text-warning"><?php echo $pending_bookings; ?></h3>
                         </div>
-                      </div>
                     </div>
-                  </div>
+
+
+                    <div class="col-md-3 col-6">
+                        <div class="border rounded p-3">
+                            <div class="text-muted fs-3">Approved</div>
+                            <h3 class="mb-0 text-primary"><?php echo $approved_bookings; ?></h3>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-3 col-6">
+                        <div class="border rounded p-3">
+                            <div class="text-muted fs-3">Completed</div>
+                            <h3 class="mb-0 text-success"><?php echo $completed_bookings; ?></h3>
+                        </div>
+                    </div>
+
+
                 </div>
 
-                <div class="card">
-                  <div class="card-body pb-2">
-                    <h5 class="card-title mb-1 fw-semibold">Monthly Coverage Trend</h5>
-                    <h4 class="fw-semibold mb-1">98.4%</h4>
-                    <p class="fs-2 text-muted mb-0">Verified hospital updates</p>
-                  </div>
-                  <div id="earning"></div>
-                </div>
-              </div>
-            </section>
-
-           
-
-            <!-- Cohesive Parent & Hospital Portal Overview Cards -->
-            <section class="row g-3">
-              <div class="col-md-6" id="parent-portal">
-                <div class="card h-100">
-                  <div class="card-body p-4">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                      <h5 class="card-title fw-semibold mb-0">Parent Portal Summary</h5>
-                      <span class="vax-status-pill vax-status-approved">912 Parents</span>
-                    </div>
-                    <p class="fs-3 text-muted mb-3">Parents maintain child profiles, track upcoming vaccination alerts, search hospitals, and download infant vaccination reports.</p>
-                    <div class="d-flex flex-column gap-2">
-                      <div class="vax-stock-item">
-                        <span class="fs-3 fw-semibold">Child Profile &amp; History</span>
-                        <span class="vax-status-pill vax-status-available">Synced</span>
-                      </div>
-                      <div class="vax-stock-item">
-                        <span class="fs-3 fw-semibold">Hospital Booking Requests</span>
-                        <span class="vax-status-pill vax-status-pending">7 Pending</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-6" id="hospital-portal">
-                <div class="card h-100">
-                  <div class="card-body p-4">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                      <h5 class="card-title fw-semibold mb-0">Hospital Portal Summary</h5>
-                      <span class="vax-status-pill vax-status-available">18 Active</span>
-                    </div>
-                    <p class="fs-3 text-muted mb-3">Registered hospitals receive admin-approved appointments and update each child’s status to Vaccinated or Not Vaccinated.</p>
-                    <div class="d-flex flex-column gap-2">
-                      <div class="vax-stock-item">
-                        <span class="fs-3 fw-semibold">City Care Children’s Hospital</span>
-                        <span class="vax-status-pill vax-status-available">Active</span>
-                      </div>
-                      <div class="vax-stock-item">
-                        <span class="fs-3 fw-semibold">Metro Pediatric Center</span>
-                        <span class="vax-status-pill vax-status-available">Active</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-          </div>
-          <!-- END CENTER MAIN COLUMN -->
-
-          <!-- RIGHT INFORMATION PANEL (Reference-Inspired) -->
-          <aside class="vax-right-panel">
-
-            <!-- Quick Admin Module Tiles -->
-            <div class="card">
-              <div class="card-body p-4">
-                <h5 class="card-title fw-semibold mb-3">Admin Modules</h5>
-                <div class="vax-module-tiles">
-                  <a href="#booking-details" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                    <span>Child Details</span>
-                  </a>
-                  <a href="#vaccination-dates" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/></svg>
-                    <span>Next Dates</span>
-                  </a>
-                  <a href="#charts-section" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                    <span>Reports</span>
-                  </a>
-                  <a href="#vaccine-inventory" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/></svg>
-                    <span>Vaccines</span>
-                  </a>
-                  <a href="#booking-details" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                    <span>Requests</span>
-                  </a>
-                  <a href="#hospital-portal" class="vax-module-tile">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg>
-                    <span>Hospitals</span>
-                  </a>
-                </div>
-              </div>
             </div>
-
-            <!-- Vaccine Availability Card -->
-            <div class="card" id="vaccine-inventory">
-              <div class="card-body p-4">
-                <h5 class="card-title fw-semibold mb-3">Vaccine Availability</h5>
-                <div class="d-flex flex-column gap-2">
-                  <div class="vax-stock-item">
-                    <div>
-                      <div class="fs-3 fw-semibold text-dark">MMR Vaccine</div>
-                      <span class="fs-2 text-muted">420 doses ready</span>
-                    </div>
-                    <span class="vax-status-pill vax-status-available">Available</span>
-                  </div>
-                  <div class="vax-stock-item">
-                    <div>
-                      <div class="fs-3 fw-semibold text-dark">Polio (OPV)</div>
-                      <span class="fs-2 text-muted">310 doses ready</span>
-                    </div>
-                    <span class="vax-status-pill vax-status-available">Available</span>
-                  </div>
-                  <div class="vax-stock-item">
-                    <div>
-                      <div class="fs-3 fw-semibold text-dark">Hepatitis B</div>
-                      <span class="fs-2 text-muted">195 doses ready</span>
-                    </div>
-                    <span class="vax-status-pill vax-status-available">Available</span>
-                  </div>
-                  <div class="vax-stock-item">
-                    <div>
-                      <div class="fs-3 fw-semibold text-dark">Rotavirus</div>
-                      <span class="fs-2 text-muted">Restock scheduled</span>
-                    </div>
-                    <span class="vax-status-pill vax-status-unavailable">Unavailable</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Upcoming Vaccination Queue & Activity -->
-            <div class="card" id="vaccination-dates">
-              <div class="card-body p-4">
-                <h5 class="card-title fw-semibold mb-3">Upcoming Vaccination Queue</h5>
-                <ul class="timeline-widget mb-0 position-relative">
-                  <li class="timeline-item d-flex position-relative overflow-hidden">
-                    <div class="timeline-time text-dark flex-shrink-0 text-end">10:00 AM</div>
-                    <div class="timeline-badge-wrap d-flex flex-column align-items-center">
-                      <span class="timeline-badge border-2 border border-primary flex-shrink-0 my-8"></span>
-                      <span class="timeline-badge-border d-block flex-shrink-0"></span>
-                    </div>
-                    <div class="timeline-desc fs-3 text-dark mt-n1">Aarav Sharma — MMR Booster</div>
-                  </li>
-                  <li class="timeline-item d-flex position-relative overflow-hidden">
-                    <div class="timeline-time text-dark flex-shrink-0 text-end">11:30 AM</div>
-                    <div class="timeline-badge-wrap d-flex flex-column align-items-center">
-                      <span class="timeline-badge border-2 border border-info flex-shrink-0 my-8"></span>
-                      <span class="timeline-badge-border d-block flex-shrink-0"></span>
-                    </div>
-                    <div class="timeline-desc fs-3 text-dark mt-n1">Maya Lin — Polio OPV-3</div>
-                  </li>
-                  <li class="timeline-item d-flex position-relative overflow-hidden">
-                    <div class="timeline-time text-dark flex-shrink-0 text-end">02:15 PM</div>
-                    <div class="timeline-badge-wrap d-flex flex-column align-items-center">
-                      <span class="timeline-badge border-2 border border-success flex-shrink-0 my-8"></span>
-                      <span class="timeline-badge-border d-block flex-shrink-0"></span>
-                    </div>
-                    <div class="timeline-desc fs-3 text-dark mt-n1">Noah Patel — Marked Vaccinated</div>
-                  </li>
-                  <li class="timeline-item d-flex position-relative overflow-hidden">
-                    <div class="timeline-time text-dark flex-shrink-0 text-end">04:00 PM</div>
-                    <div class="timeline-badge-wrap d-flex flex-column align-items-center">
-                      <span class="timeline-badge border-2 border border-warning flex-shrink-0 my-8"></span>
-                    </div>
-                    <div class="timeline-desc fs-3 text-dark mt-n1">Sofia Khan — Request Pending</div>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-          </aside>
-          <!-- END RIGHT INFORMATION PANEL -->
 
         </div>
 
-       <?php
-       
-       include('base/footer.php');
-       ?>
+
+      
+
+        <div class="card mt-4">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h5 class="card-title fw-semibold mb-0">
+                        Upcoming Vaccinations
+                    </h5>
+
+                    <?php if ($role == 'admin') { ?>
+
+                        <a href="vaccination_dates.php" class="btn btn-primary btn-sm">
+                            View All
+                        </a>
+
+                    <?php } elseif ($role == 'parent') { ?>
+
+                        <a href="vaccination_dates.php" class="btn btn-primary btn-sm">
+                            Book Vaccination
+                        </a>
+
+                    <?php } else { ?>
+
+                        <a href="parents_requests.php" class="btn btn-primary btn-sm">
+                            View Requests
+                        </a>
+
+                    <?php } ?>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table text-nowrap align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Child Name</th>
+                                <th>Vaccine</th>
+
+                                <?php if ($role != 'hospital') { ?>
+                                    <th>Hospital</th>
+                                <?php } ?>
+
+                                <th>Appointment Date</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            <?php if ($upcoming_result && mysqli_num_rows($upcoming_result) > 0) { ?>
+
+                                <?php while ($appointment = mysqli_fetch_array($upcoming_result)) { ?>
+
+                                    <tr>
+
+                                        <td>
+                                            <?php echo $appointment['child_name']; ?>
+                                        </td>
+
+                                        <td>
+                                            <?php echo $appointment['vaccine_name']; ?>
+                                        </td>
+
+                                        <?php if ($role != 'hospital') { ?>
+                                            <td>
+                                                <?php echo $appointment['hospital_name']; ?>
+                                            </td>
+                                        <?php } ?>
+
+                                        <td>
+                                            <?php echo date('d M Y, h:i A', strtotime($appointment['appointment_date'])); ?>
+                                        </td>
+
+                                    </tr>
+
+                                <?php } ?>
+
+                            <?php } else { ?>
+
+                                <tr>
+                                    <td colspan="<?php if ($role == 'hospital') { echo '3'; } else { echo '4'; } ?>"
+                                        class="text-center text-muted">
+
+                                        No upcoming approved vaccinations.
+
+                                    </td>
+                                </tr>
+
+                            <?php } ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- RIGHT PANEL -->
+
+    <aside class="vax-right-panel">
+
+
+        <?php if ($role == 'admin') { ?>
+
+
+            <div class="card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Hospital Summary
+                    </h5>
+
+                    <div class="vax-stock-item">
+                        <span>Total Hospitals</span>
+                        <strong><?php echo $total_hospitals; ?></strong>
+                    </div>
+
+                    <div class="vax-stock-item">
+                        <span>Active Hospitals</span>
+                        <strong><?php echo $active_hospitals; ?></strong>
+                    </div>
+
+                    <div class="vax-stock-item">
+                        <span>Pending Hospitals</span>
+                        <strong><?php echo $pending_hospitals; ?></strong>
+                    </div>
+
+                    <a href="hospitals.php" class="btn btn-primary w-100 mt-3">
+                        Manage Hospitals
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Vaccine Summary
+                    </h5>
+
+                    <h2><?php echo $total_vaccines; ?></h2>
+
+                    <p class="text-muted">Active Vaccines</p>
+
+                    <a href="list_of_vaccines.php" class="btn btn-primary w-100">
+                        View Vaccines
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Vaccination Records
+                    </h5>
+
+                    <h2><?php echo $completed_bookings; ?></h2>
+
+                    <p class="text-muted">Completed Vaccinations</p>
+
+                    <a href="vaccination_reports.php" class="btn btn-primary w-100">
+                        View Reports
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        <?php } elseif ($role == 'parent') { ?>
+
+
+            <div class="card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        My Children
+                    </h5>
+
+                    <h2><?php echo $total_children; ?></h2>
+
+                    <p class="text-muted">
+                        Children registered in your account
+                    </p>
+
+                    <a href="child_detailes.php" class="btn btn-primary w-100">
+                        View Child Details
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Booking Status
+                    </h5>
+
+                    <div class="vax-stock-item">
+                        <span>Pending</span>
+                        <strong><?php echo $pending_bookings; ?></strong>
+                    </div>
+
+                    <div class="vax-stock-item">
+                        <span>Approved</span>
+                        <strong><?php echo $approved_bookings; ?></strong>
+                    </div>
+
+                    <div class="vax-stock-item">
+                        <span>Completed</span>
+                        <strong><?php echo $completed_bookings; ?></strong>
+                    </div>
+
+                    <a href="vaccination_reports.php" class="btn btn-primary w-100 mt-3">
+                        Vaccination Reports
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Available Vaccines
+                    </h5>
+
+                    <p class="text-muted">
+                        Check the available vaccines before booking.
+                    </p>
+
+                    <a href="list_of_vaccines.php" class="btn btn-primary w-100">
+                        View Vaccines
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        <?php } else { ?>
+
+
+            <div class="card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Vaccine Inventory
+                    </h5>
+
+                    <h2><?php echo $total_stock; ?></h2>
+
+                    <p class="text-muted">
+                        Total available vaccine doses
+                    </p>
+
+                    <a href="manage_hospital_vaccines.php" class="btn btn-primary w-100">
+                        Manage Inventory
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Parent Requests
+                    </h5>
+
+                    <h2><?php echo $pending_bookings; ?></h2>
+
+                    <p class="text-muted">
+                        Requests waiting for your approval
+                    </p>
+
+                    <a href="parents_requests.php" class="btn btn-primary w-100">
+                        View Requests
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card mt-3">
+
+                <div class="card-body p-4">
+
+                    <h5 class="card-title fw-semibold mb-3">
+                        Vaccination Records
+                    </h5>
+
+                    <h2><?php echo $total_records; ?></h2>
+
+                    <p class="text-muted">
+                        Records added by your hospital
+                    </p>
+
+                    <a href="vaccination_records.php" class="btn btn-primary w-100">
+                        View Records
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        <?php } ?>
+
+
+    </aside>
+
+</div>
+
+
+<?php include('base/footer.php'); ?>
